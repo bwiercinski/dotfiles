@@ -1,0 +1,22 @@
+[core]
+pager = delta
+autocrlf = input
+[interactive]
+diffFilter = delta --color-only
+[delta]
+side-by-side = true
+[merge]
+conflictstyle = diff3
+[diff]
+colorMoved = default
+[user]
+email = bmwbartek1@gmail.com
+name = Bartłomiej Wierciński
+[includeIf "gitdir:~/Documents/projects/mine/"]
+path = ~/.config/git/config-private
+[pull]
+rebase = false
+[init]
+defaultBranch = master
+[rebase]
+autoSquash = false

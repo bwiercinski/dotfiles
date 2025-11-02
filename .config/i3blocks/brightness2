@@ -1,0 +1,10 @@
+#!/bin/bash
+
+_print_block() {
+    light | awk '{ printf "%i%%\n", $1 }'
+}
+
+_print_block
+while read -r; do
+    sleep 0.05 && _print_block
+done < <(acpi_listen | stdbuf -oL grep brightness)

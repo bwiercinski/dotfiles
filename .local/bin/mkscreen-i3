@@ -1,0 +1,32 @@
+#!/bin/sh
+
+mkdir -p "$(xdg-user-dir PICTURES)/screenshots"
+destination="$(xdg-user-dir PICTURES)/screenshots/$(date +'%Y-%m-%d-%H%M%S_grim.png')"
+
+case "$1" in
+    all)
+        grim "$destination"
+        ;;
+    all-clipboard)
+        grim - | wl-copy --type image/png
+        ;;
+    window)
+        win_geom="$(swaymsg -t get_tree | jq -r '.. | (.nodes? // empty)[] | select(.focused and .pid) | .rect | "\(.x),\(.y) \(.width)x\(.height)"')"
+	grim -g "$win_geom" "$destination"
+        ;;
+    window-clipboard)
+        win_geom="$(swaymsg -t get_tree | jq -r '.. | (.nodes? // empty)[] | select(.focused and .pid) | .rect | "\(.x),\(.y) \(.width)x\(.height)"')"
+        grim -g "$win_geom" - | wl-copy --type image/png
+        ;;
+    area)
+        slurp | grim -g - "$destination"
+        ;;
+    area-clipboard)
+        slurp | grim -g - - | wl-copy --type image/png
+        ;;
+    *)
+        echo "Usage: $0 {all|window|area|all-clipboard|window-clipboard|area-clipboard}"
+        exit 2
+esac
+
+exit 0

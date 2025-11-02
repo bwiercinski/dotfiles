@@ -1,0 +1,4 @@
+.zcompdump*
+.zsh_history
+.zcalc_history
+exports-confidential.zsh

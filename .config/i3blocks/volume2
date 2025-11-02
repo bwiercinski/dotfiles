@@ -1,0 +1,32 @@
+#!/bin/bash
+
+_print_block() {
+    DEFAULT=$(pactl info | sed -En 's/Default Sink: (.*)/\1/p')
+
+    if test "$DEFAULT" = ""; then
+        echo "No devices"
+    else
+        ACTIVE=$(pactl list sinks | grep "Name: $DEFAULT" -B2 -A50 | grep "Volume: \(front-left\|mono\|aux0\)\|Mute:")
+        for Name in MUTED VOL; do
+            read $Name
+        done < <(echo "$ACTIVE")
+        VOL=$(echo "$VOL" | awk '{ printf "%i", $5 }')
+        MUTED=$(echo "$MUTED" | awk '{ printf "%s", $2 }')
+        if test "$MUTED" = "no"; then
+            SYMB=$AUDIO_HIGH_SYMBOL
+            test "$VOL" -le 50 && SYMB=$AUDIO_MED_SYMBOL
+            test "$VOL" -le 0 && SYMB=$AUDIO_LOW_SYMBOL
+            TEXT="$VOL%"
+        else
+            SYMB=$AUDIO_LOW_SYMBOL
+            TEXT='Muted'
+        fi
+        printf "%s%5s\n" "$SYMB" "$TEXT"
+    fi
+}
+
+
+_print_block
+while read -r; do
+    _print_block
+done < <(pactl subscribe | stdbuf -oL grep 'sink ')

@@ -1,0 +1,39 @@
+#!/bin/sh
+
+STREAM_NAME=""
+FOLLOW=0
+
+# Parse arguments
+for arg in "$@"; do
+    case "$arg" in
+        -f|--follow) FOLLOW=1;;
+        *) STREAM_NAME="$arg";;
+    esac
+done
+
+# Check required argument
+if [ -z "$STREAM_NAME" ]; then
+    echo "Usage: $0 [-f|--follow] <stream-name>"
+    exit 1
+fi
+
+ITERATOR="$(aws --endpoint-url http://localhost:4566 --profile localstack kinesis get-shard-iterator \
+    --shard-iterator-type TRIM_HORIZON \
+    --shard-id shardId-000000000000 \
+    --stream-name "$STREAM_NAME" | jq -r '.ShardIterator')"
+
+if [ -z "$ITERATOR" ] || [ "$ITERATOR" = "null" ]; then
+    echo "Failed to retrieve shard iterator"
+    exit 1
+fi
+
+while [ -n "$ITERATOR" ] && [ "$ITERATOR" != "null" ]; do
+    RESPONSE="$(aws --endpoint-url http://localhost:4566 --profile localstack kinesis get-records --shard-iterator "$ITERATOR")"
+    echo "$RESPONSE" | jq -r '.Records[].Data'
+
+    COUNT="$(echo "$RESPONSE" | jq '.Records | length')"
+    ITERATOR="$(echo "$RESPONSE" | jq -r '.NextShardIterator')"
+
+    [ "$FOLLOW" -eq 0 ] && break
+    [ "$COUNT" -eq 0 ] && sleep 1
+done

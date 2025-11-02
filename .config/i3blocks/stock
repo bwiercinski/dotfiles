@@ -1,0 +1,27 @@
+#!/bin/python
+
+import yfinance as yf
+import time
+import sys
+
+if len(sys.argv) < 2:
+    print("Usage: python {} <TICKER>".format(sys.argv[0]))
+    sys.exit(1)
+
+stock = sys.argv[1]
+
+info = yf.Ticker(stock).fast_info
+currentPrice = info['lastPrice']
+previousClose = info['previousClose']
+dailyDiff = currentPrice - previousClose
+if dailyDiff > 0:
+    color = '#1ea300'
+    icon = ''
+elif dailyDiff == 0:
+    color = '#666666'
+    icon = ''
+else:
+    color = '#a30026'
+    icon = ''
+
+print('{} <span color="{}">{} {: 1.1f}</span> {:.1f} {}'.format(stock, color, icon, dailyDiff, currentPrice, info.currency))
